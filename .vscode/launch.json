@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "vision-host",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/out/debug/vision-host.exe",
+            "cwd": "${workspaceFolder}/out/debug",
+            "preLaunchTask": "Build vision"
+        },
+        {
+            "name": "vision-client",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/out/debug/vision-client.exe",
+            "cwd": "${workspaceFolder}/out/debug",
+            "preLaunchTask": "Build vision"
+        }
+    ]
+}
