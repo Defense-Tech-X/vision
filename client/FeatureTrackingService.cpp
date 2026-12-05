@@ -73,6 +73,9 @@ void FeatureTrackingService::detect(const cv::Mat& frame) {
 }
 
 void FeatureTrackingService::track(const cv::Mat& prevFrame, const cv::Mat& currFrame) {
+    if (points_.empty()) {
+        return;
+    }
     std::vector<cv::Point2f> nextPoints;
     std::vector<uint8_t> status;
     std::vector<float> error;
