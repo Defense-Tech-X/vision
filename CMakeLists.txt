@@ -40,6 +40,9 @@ add_executable(vision-client
     client/SharedFrameReader.cpp
     client/SharedPointsWriter.cpp
     client/FeatureTrackingService.cpp
+    client/HudMask.cpp
+    client/ReferencePatches.cpp
+    client/TrackRequestsServer.cpp
     client/ReferenceTracker.cpp
     common/VisionSettings.cpp
 )
@@ -48,3 +51,13 @@ target_include_directories(vision-client PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/client
 )
 target_link_libraries(vision-client PRIVATE ${OpenCV_LIBS} windowscodecs ole32 winmm)
+
+add_executable(vision-film
+    film/main.cpp
+    client/SharedFrameReader.cpp
+    common/VisionSettings.cpp
+)
+target_include_directories(vision-film PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/client
+)

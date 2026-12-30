@@ -1,8 +1,6 @@
 #include "FeatureTrackingService.hpp"
 
 #include "SharedPointsWriter.hpp"
-#include "common/IpcAtomics.hpp"
-#include "common/TrackReset.hpp"
 
 #include <cmath>
 #include <cstdint>
@@ -19,6 +17,8 @@ FeatureTrackingService::FeatureTrackingService(
     const VisionSettings& settings)
     : reader_(reader),
       pointsWriter_(points),
+      hud_(settings, kLkWindowSize),
+      reference_(kLkWindowSize),
       matrixWidth_(settings.matrixWidth),
       matrixHeight_(settings.matrixHeight) {}
 
@@ -30,7 +30,7 @@ void FeatureTrackingService::setup() {
     pointIds_.reserve(kMaxTrackedPoints);
     pointErrors_.reserve(kMaxTrackedPoints);
     publishPoints_.reserve(kMaxTrackedPoints);
-    openTrackReset();
+    requests_.open();
 }
 
 void FeatureTrackingService::resetIntervalCounters() {
@@ -68,7 +68,8 @@ void FeatureTrackingService::detect(const cv::Mat& frame) {
         detected,
         static_cast<int>(kMaxTrackedPoints),
         kQualityLevel,
-        kMinDistance);
+        kMinDistance,
+        hud_.clearArea());
     addPoints(detected);
 }
 
@@ -100,7 +101,7 @@ void FeatureTrackingService::track(const cv::Mat& prevFrame, const cv::Mat& curr
         if (i >= status.size() || status[i] == 0) {
             continue;
         }
-        if (!pointInMatrix(nextPoints[i], matrixWidth_, matrixHeight_)) {
+        if (!pointInMatrix(nextPoints[i], matrixWidth_, matrixHeight_) || hud_.covers(nextPoints[i])) {
             continue;
         }
         keptPoints.push_back(nextPoints[i]);
@@ -150,14 +151,23 @@ bool FeatureTrackingService::loop() {
         CV_8UC1,
         prevPixels_.data());
 
-    const bool detected = consumeTrackReset() || !havePrev_;
+    const bool resetAsked = requests_.resetAsked();
+    const bool detected = resetAsked || !havePrev_;
     if (detected) {
+        reference_.clear();
         detect(curr);
     } else {
         track(prev, curr);
+        reference_.align(curr, pointIds_, points_);
     }
-    if (pendingReset_ != 0) {
-        acknowledgeTrackReset();
+    if (resetAsked) {
+        requests_.resetDone();
+        std::printf("track reset: points=%zu\n", points_.size());
+    }
+    if (requests_.anchorAsked()) {
+        reference_.take(curr, pointIds_, points_);
+        requests_.anchorDone();
+        std::printf("reference picture taken: points=%zu\n", points_.size());
     }
 
     publishPoints_.clear();
@@ -198,81 +208,6 @@ void FeatureTrackingService::shutdown() {
     pointErrors_.clear();
     publishPoints_.clear();
     havePrev_ = false;
-    closeTrackReset();
-}
-
-void FeatureTrackingService::openTrackReset() {
-    SetLastError(0);
-    resetMapping_ = CreateFileMappingW(
-        INVALID_HANDLE_VALUE,
-        nullptr,
-        PAGE_READWRITE,
-        0,
-        static_cast<DWORD>(sizeof(TrackResetMapping)),
-        kTrackResetMappingName);
-    if (!resetMapping_) {
-        std::fprintf(stderr, "FeatureTrackingService: track reset mapping failed\n");
-        return;
-    }
-    const DWORD already = GetLastError();
-    resetHeader_ = static_cast<TrackResetMapping*>(MapViewOfFile(
-        resetMapping_,
-        FILE_MAP_ALL_ACCESS,
-        0,
-        0,
-        sizeof(TrackResetMapping)));
-    if (!resetHeader_) {
-        CloseHandle(resetMapping_);
-        resetMapping_ = nullptr;
-        std::fprintf(stderr, "FeatureTrackingService: track reset view failed\n");
-        return;
-    }
-    if (already == ERROR_ALREADY_EXISTS) {
-        if (resetHeader_->magic != kTrackResetMagic || resetHeader_->version != kTrackResetVersion) {
-            std::fprintf(stderr, "FeatureTrackingService: track reset schema mismatch\n");
-            closeTrackReset();
-        }
-        return;
-    }
-    std::memset(resetHeader_, 0, sizeof(TrackResetMapping));
-    resetHeader_->magic = kTrackResetMagic;
-    resetHeader_->version = kTrackResetVersion;
-}
-
-bool FeatureTrackingService::consumeTrackReset() {
-    if (!resetHeader_) {
-        return false;
-    }
-    const uint64_t request = loadU64(resetHeader_->request);
-    if (request == loadU64(resetHeader_->applied)) {
-        return false;
-    }
-    pendingReset_ = request;
-    std::printf("track reset requested=%llu\n", static_cast<unsigned long long>(request));
-    std::fflush(stdout);
-    return true;
-}
-
-void FeatureTrackingService::acknowledgeTrackReset() {
-    if (!resetHeader_ || pendingReset_ == 0) {
-        return;
-    }
-    storeU64(resetHeader_->applied, pendingReset_);
-    std::printf(
-        "track reset applied=%llu points=%u\n",
-        static_cast<unsigned long long>(pendingReset_),
-        static_cast<unsigned>(points_.size()));
-    std::fflush(stdout);
-    pendingReset_ = 0;
-}
-
-void FeatureTrackingService::closeTrackReset() {
-    if (resetHeader_) {
-        UnmapViewOfFile(resetHeader_);
-        resetHeader_ = nullptr;
-    }
-    if (resetMapping_) {
-        CloseHandle(resetMapping_);
-        resetMapping_ = nullptr;
-    }
+    reference_.clear();
+    requests_.close();
 }

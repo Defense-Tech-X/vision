@@ -4,11 +4,11 @@
 #include <cstdint>
 
 inline constexpr uint32_t kSharedPointsMagic = 0x31505356; // 'VSP1'
-inline constexpr uint32_t kSharedPointsVersion = 4;
+inline constexpr uint32_t kSharedPointsVersion = 5;
 inline constexpr uint32_t kPointSlotCount = 3;
-inline constexpr uint32_t kMaxTrackedPoints = 100;
+inline constexpr uint32_t kMaxTrackedPoints = 200;
 // Name includes schema version so an older mapping cannot attach undersized.
-inline constexpr wchar_t kPointsMappingName[] = L"Local\\VisionPoints.v4";
+inline constexpr wchar_t kPointsMappingName[] = L"Local\\VisionPoints.v5";
 
 using TrackId = uint64_t;
 

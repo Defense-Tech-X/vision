@@ -1,14 +1,14 @@
 #pragma once
 
+#include "HudMask.hpp"
+#include "ReferencePatches.hpp"
 #include "SharedFrameReader.hpp"
+#include "TrackRequestsServer.hpp"
 #include "common/SharedPoints.hpp"
-#include "common/TrackReset.hpp"
 #include "common/VisionSettings.hpp"
 
 #include <cstdint>
 #include <vector>
-
-#include <windows.h>
 
 #include <opencv2/core.hpp>
 
@@ -45,14 +45,13 @@ private:
     void track(const cv::Mat& prevFrame, const cv::Mat& currFrame);
     void addPoints(const std::vector<cv::Point2f>& detectedPoints);
     void rememberCurrent();
-    void openTrackReset();
-    bool consumeTrackReset();
-    void acknowledgeTrackReset();
-    void closeTrackReset();
     static bool pointInMatrix(cv::Point2f point, uint32_t width, uint32_t height);
 
     SharedFrameReader& reader_;
     SharedPointsWriter& pointsWriter_;
+    HudMask hud_;
+    ReferencePatches reference_;
+    TrackRequestsServer requests_;
     uint32_t matrixWidth_ = 0;
     uint32_t matrixHeight_ = 0;
     std::vector<uint8_t> prevPixels_;
@@ -69,7 +68,4 @@ private:
     double intervalProcessingMs_ = 0;
     uint32_t lastPointCount_ = 0;
     uint64_t lastSequence_ = 0;
-    HANDLE resetMapping_ = nullptr;
-    TrackResetMapping* resetHeader_ = nullptr;
-    uint64_t pendingReset_ = 0;
 };

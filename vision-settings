@@ -11,3 +11,17 @@ roi_height=800
 # Gray8 recognition matrix.
 matrix_width=320
 matrix_height=200
+
+# HUD drawn over the scene: x,y,width,height in matrix pixels. No points are taken there.
+# camera, battery, checked
+hud_rect=6,8,49,44
+# lap time, next, race time
+hud_rect=128,1,66,14
+# mode, lap, position
+hud_rect=294,8,22,38
+# speed, wind speed
+hud_rect=6,164,26,28
+# ready button and the message under it
+hud_rect=139,180,56,19
+# menu button
+hud_rect=288,182,28,12

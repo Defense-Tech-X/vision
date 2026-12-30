@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <fstream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
@@ -43,6 +44,17 @@ uint32_t parseUint(const std::wstring& value, const char* key) {
     } catch (const std::exception&) {
         throw std::runtime_error(std::string("invalid ") + key + " in vision-settings");
     }
+}
+
+MatrixRect parseRect(const std::wstring& value) {
+    MatrixRect rect;
+    wchar_t commas[3]{};
+    std::wistringstream in(value);
+    in >> rect.x >> commas[0] >> rect.y >> commas[1] >> rect.width >> commas[2] >> rect.height;
+    if (!in || commas[0] != L',' || commas[1] != L',' || commas[2] != L',') {
+        throw std::runtime_error("hud_rect in vision-settings must be x,y,width,height");
+    }
+    return rect;
 }
 
 } // namespace
@@ -108,6 +120,8 @@ VisionSettings VisionSettings::load() {
         } else if (key == L"matrix_height") {
             settings.matrixHeight = parseUint(value, "matrix_height");
             sawMatrixHeight = true;
+        } else if (key == L"hud_rect") {
+            settings.hudRects.push_back(parseRect(value));
         } else {
             throw std::runtime_error("unknown key in vision-settings");
         }
@@ -127,7 +141,7 @@ VisionSettings VisionSettings::load() {
     }
 
     std::printf(
-        "settings %ls adapter=%u output=%u roi=%u,%u %ux%u matrix=%ux%u\n",
+        "settings %ls adapter=%u output=%u roi=%u,%u %ux%u matrix=%ux%u hud=%zu\n",
         usedPath.c_str(),
         settings.adapter,
         settings.output,
@@ -136,6 +150,7 @@ VisionSettings VisionSettings::load() {
         settings.roiWidth,
         settings.roiHeight,
         settings.matrixWidth,
-        settings.matrixHeight);
+        settings.matrixHeight,
+        settings.hudRects.size());
     return settings;
 }

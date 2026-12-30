@@ -21,6 +21,11 @@ $env:PATH = "$(Split-Path $cmake);$(Split-Path $ninja);$env:PATH"
 $env:CC = 'cl'
 $env:CXX = 'cl'
 
+# Ninja finds the headers a file depends on by the compiler's localized messages. In a console with
+# another code page than at the first configure it does not recognise them, and an edited header
+# rebuilds nothing.
+& (Join-Path $env:SystemRoot 'System32\chcp.com') 866 | Out-Null
+
 Set-Location $VisionRoot
 & $cmake --preset $Preset
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
