@@ -1,13 +1,13 @@
 # DXGI capture source. Host prints available adapter and output indices on startup.
 # roi_* are physical pixels of the selected output.
-# output 0 is 3200x2000 at 200% scale. ROI is 2560x1440 centered on that output.
+# output 1 is the second monitor, 1920x1080 at 100% scale. ROI is the 1280x800 simulator client area.
 adapter=0
-output=0
-roi_x=320
-roi_y=280
-roi_width=2560
-roi_height=1440
+output=1
+roi_x=158
+roi_y=148
+roi_width=1280
+roi_height=800
 
 # Gray8 recognition matrix.
 matrix_width=320
-matrix_height=180
+matrix_height=200
