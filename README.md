@@ -74,6 +74,8 @@ common/SharedFrame.hpp              контракт кадра, triple buffer I
 common/SharedPoints.hpp             контракт массива точек, triple buffer IPC
 common/TrackRequests.hpp            контракт запросов к client
 common/VisionSettings.*             vision-settings
+common/FlightSignal.hpp             сигнал начала и конца полёта
+common/Observation.hpp              данные старого трекера
 host/DxgiCaptureService.*           DXGI, shader, staging pool
 host/SharedFrameWriter.*            публикация последнего кадра
 host/preprocess.hlsl                downsample + Rec.709 grayscale
@@ -85,6 +87,7 @@ client/PointReferences.*            сверка точек с опорными 
 client/CameraTurn.*                 поворот камеры между двумя картинками
 client/TrackRequestsServer.*        запросы reset и anchor
 client/FeatureTrackingService.*     Shi-Tomasi, Lucas-Kanade
+client/ReferenceTracker.*           старый трекер, работает вторым потоком; его данные никто не читает, подлежит удалению
 film/main.cpp                       vision-film: запись кадров для проверки
 scripts/                            toolchain и сборка
 ```
