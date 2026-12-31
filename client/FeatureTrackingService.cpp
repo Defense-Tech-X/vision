@@ -18,7 +18,10 @@ FeatureTrackingService::FeatureTrackingService(
     : reader_(reader),
       pointsWriter_(points),
       hud_(settings, kLkWindowSize),
-      reference_(kLkWindowSize),
+      references_(
+          kLkWindowSize,
+          settings.focalPx,
+          cv::Size(static_cast<int>(settings.matrixWidth), static_cast<int>(settings.matrixHeight))),
       matrixWidth_(settings.matrixWidth),
       matrixHeight_(settings.matrixHeight) {}
 
@@ -114,6 +117,24 @@ void FeatureTrackingService::track(const cv::Mat& prevFrame, const cv::Mat& curr
     pointErrors_ = std::move(keptErrors);
 }
 
+void FeatureTrackingService::correctByReferences(uint64_t timestampUs, const cv::Mat& frame) {
+    references_.correct(timestampUs, frame, pointIds_, points_);
+    pointErrors_.resize(points_.size(), 0.0f);
+    size_t kept = 0;
+    for (size_t i = 0; i < points_.size() && kept < kMaxTrackedPoints; ++i) {
+        if (hud_.covers(points_[i])) {
+            continue;
+        }
+        points_[kept] = points_[i];
+        pointIds_[kept] = pointIds_[i];
+        pointErrors_[kept] = pointErrors_[i];
+        ++kept;
+    }
+    points_.resize(kept);
+    pointIds_.resize(kept);
+    pointErrors_.resize(kept);
+}
+
 void FeatureTrackingService::rememberCurrent() {
     std::memcpy(prevPixels_.data(), currPixels_.data(), currPixels_.size());
     havePrev_ = true;
@@ -154,18 +175,18 @@ bool FeatureTrackingService::loop() {
     const bool resetAsked = requests_.resetAsked();
     const bool detected = resetAsked || !havePrev_;
     if (detected) {
-        reference_.clear();
+        references_.clear();
         detect(curr);
     } else {
         track(prev, curr);
-        reference_.align(curr, pointIds_, points_);
     }
+    correctByReferences(frame.captureTimestampUs, curr);
     if (resetAsked) {
         requests_.resetDone();
         std::printf("track reset: points=%zu\n", points_.size());
     }
     if (requests_.anchorAsked()) {
-        reference_.take(curr, pointIds_, points_);
+        references_.anchor(curr, pointIds_, points_);
         requests_.anchorDone();
         std::printf("reference picture taken: points=%zu\n", points_.size());
     }
@@ -208,6 +229,6 @@ void FeatureTrackingService::shutdown() {
     pointErrors_.clear();
     publishPoints_.clear();
     havePrev_ = false;
-    reference_.clear();
+    references_.clear();
     requests_.close();
 }

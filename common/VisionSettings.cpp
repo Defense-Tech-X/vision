@@ -46,6 +46,15 @@ uint32_t parseUint(const std::wstring& value, const char* key) {
     }
 }
 
+double parsePositive(const std::wstring& value, const char* key) {
+    double parsed = 0.0;
+    std::wistringstream in(value);
+    if (!(in >> parsed) || !(parsed > 0.0)) {
+        throw std::runtime_error(std::string("invalid ") + key + " in vision-settings");
+    }
+    return parsed;
+}
+
 MatrixRect parseRect(const std::wstring& value) {
     MatrixRect rect;
     wchar_t commas[3]{};
@@ -120,6 +129,8 @@ VisionSettings VisionSettings::load() {
         } else if (key == L"matrix_height") {
             settings.matrixHeight = parseUint(value, "matrix_height");
             sawMatrixHeight = true;
+        } else if (key == L"focal_px") {
+            settings.focalPx = parsePositive(value, "focal_px");
         } else if (key == L"hud_rect") {
             settings.hudRects.push_back(parseRect(value));
         } else {
@@ -135,6 +146,9 @@ VisionSettings VisionSettings::load() {
     }
     if (!sawMatrixWidth || !sawMatrixHeight) {
         throw std::runtime_error("vision-settings requires matrix_width and matrix_height");
+    }
+    if (!(settings.focalPx > 0.0)) {
+        throw std::runtime_error("vision-settings requires focal_px");
     }
     if (settings.matrixWidth == 0 || settings.matrixHeight == 0) {
         throw std::runtime_error("matrix_width and matrix_height must be greater than zero");

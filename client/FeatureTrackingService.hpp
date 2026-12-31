@@ -1,7 +1,7 @@
 #pragma once
 
 #include "HudMask.hpp"
-#include "ReferencePatches.hpp"
+#include "PointReferences.hpp"
 #include "SharedFrameReader.hpp"
 #include "TrackRequestsServer.hpp"
 #include "common/SharedPoints.hpp"
@@ -44,13 +44,14 @@ private:
     void detect(const cv::Mat& frame);
     void track(const cv::Mat& prevFrame, const cv::Mat& currFrame);
     void addPoints(const std::vector<cv::Point2f>& detectedPoints);
+    void correctByReferences(uint64_t timestampUs, const cv::Mat& frame);
     void rememberCurrent();
     static bool pointInMatrix(cv::Point2f point, uint32_t width, uint32_t height);
 
     SharedFrameReader& reader_;
     SharedPointsWriter& pointsWriter_;
     HudMask hud_;
-    ReferencePatches reference_;
+    PointReferences references_;
     TrackRequestsServer requests_;
     uint32_t matrixWidth_ = 0;
     uint32_t matrixHeight_ = 0;

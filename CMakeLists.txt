@@ -40,8 +40,9 @@ add_executable(vision-client
     client/SharedFrameReader.cpp
     client/SharedPointsWriter.cpp
     client/FeatureTrackingService.cpp
+    client/CameraTurn.cpp
     client/HudMask.cpp
-    client/ReferencePatches.cpp
+    client/PointReferences.cpp
     client/TrackRequestsServer.cpp
     client/ReferenceTracker.cpp
     common/VisionSettings.cpp

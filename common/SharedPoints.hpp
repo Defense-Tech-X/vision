@@ -13,6 +13,7 @@ inline constexpr wchar_t kPointsMappingName[] = L"Local\\VisionPoints.v5";
 using TrackId = uint64_t;
 
 struct TrackedPoint {
+    // A point that has left the picture may come back with its id.
     TrackId id = 0;
     float x = 0.0f;
     float y = 0.0f;

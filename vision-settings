@@ -11,6 +11,8 @@ roi_height=800
 # Gray8 recognition matrix.
 matrix_width=320
 matrix_height=200
+# Focal length of the simulator's camera in matrix pixels: 109 degrees across 320 px.
+focal_px=114.1
 
 # HUD drawn over the scene: x,y,width,height in matrix pixels. No points are taken there.
 # camera, battery, checked

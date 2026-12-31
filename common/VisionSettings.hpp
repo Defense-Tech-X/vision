@@ -19,6 +19,8 @@ struct VisionSettings {
     uint32_t roiHeight = 0;
     uint32_t matrixWidth = 320;
     uint32_t matrixHeight = 180;
+    // Focal length of the camera that draws the scene, matrix pixels.
+    double focalPx = 0.0;
     // Simulator text and buttons drawn over the scene, matrix pixels.
     std::vector<MatrixRect> hudRects;
 
